@@ -24,7 +24,7 @@
 
   class NetworkManager {
     constructor() {
-      this.profile = this.loadProfile();
+      this.listeners = {};
       this.peer = null;
       this.connections = [];
       this.activeRoom = null;
@@ -32,19 +32,21 @@
       this.firebaseApp = null;
       this.firebaseDb = null;
       this.firebaseAuth = null;
-      this.listeners = {};
       this.bc = null;
+      this.profile = this.loadProfile();
 
       this.initLocalBus();
       this.loadPublicRooms();
     }
 
     on(event, fn) {
+      if (!this.listeners) this.listeners = {};
       if (!this.listeners[event]) this.listeners[event] = [];
       this.listeners[event].push(fn);
     }
 
     emit(event, payload) {
+      if (!this.listeners) this.listeners = {};
       (this.listeners[event] || []).forEach(fn => fn(payload));
     }
 
@@ -73,7 +75,7 @@
             return p;
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       const randomNum = Math.floor(1000 + Math.random() * 8999);
       const fresh = {
@@ -114,7 +116,7 @@
       if (p) this.profile = p;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.profile));
-      } catch (e) {}
+      } catch (e) { }
       this.emit('profileUpdated', this.profile);
     }
 
@@ -253,7 +255,7 @@
       if (email !== undefined) this.profile.email = email.trim();
       this.saveProfile();
       if (this.firebaseAuth && this.profile.email) {
-        this.firebaseAuth.signInAnonymously().catch(() => {});
+        this.firebaseAuth.signInAnonymously().catch(() => { });
       }
     }
 
@@ -326,7 +328,7 @@
           try {
             const msg = JSON.parse(ev.newValue);
             this.handleBusMessage(msg);
-          } catch (e) {}
+          } catch (e) { }
         }
         if (ev.key === ROOMS_STORAGE_KEY) {
           this.loadPublicRooms();
@@ -337,11 +339,11 @@
     broadcastBus(msg) {
       msg._sender = this.profile.playerId;
       if (this.bc) {
-        try { this.bc.postMessage(msg); } catch (e) {}
+        try { this.bc.postMessage(msg); } catch (e) { }
       }
       try {
         localStorage.setItem('darkfight_v3_bus_msg', JSON.stringify({ ...msg, _nonce: Math.random() }));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     handleBusMessage(msg) {
@@ -379,7 +381,7 @@
         }
         this.firebaseAuth = firebase.auth();
         this.firebaseDb = firebase.database();
-        this.firebaseAuth.signInAnonymously().catch(() => {});
+        this.firebaseAuth.signInAnonymously().catch(() => { });
 
         // Listen for global public rooms
         this.firebaseDb.ref('publicRooms').on('value', (snap) => {
@@ -403,7 +405,7 @@
       let stored = [];
       try {
         stored = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '[]');
-      } catch (e) {}
+      } catch (e) { }
 
       // Keep recent rooms (< 20 minutes old) + provide active showcase lobby rooms
       const now = Date.now();
@@ -415,24 +417,24 @@
     savePublicRoom(room) {
       if (room.visibility !== 'public') return;
       let stored = [];
-      try { stored = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '[]'); } catch (e) {}
+      try { stored = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '[]'); } catch (e) { }
       stored = stored.filter(r => r.code !== room.code);
       stored.unshift(room);
-      try { localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(stored.slice(0, 15))); } catch (e) {}
+      try { localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(stored.slice(0, 15))); } catch (e) { }
 
       if (this.firebaseDb) {
-        this.firebaseDb.ref('publicRooms/' + room.code).set(room).catch(() => {});
+        this.firebaseDb.ref('publicRooms/' + room.code).set(room).catch(() => { });
       }
       this.loadPublicRooms();
     }
 
     removePublicRoom(code) {
       let stored = [];
-      try { stored = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '[]'); } catch (e) {}
+      try { stored = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '[]'); } catch (e) { }
       stored = stored.filter(r => r.code !== code);
-      try { localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(stored)); } catch (e) {}
+      try { localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(stored)); } catch (e) { }
       if (this.firebaseDb) {
-        this.firebaseDb.ref('publicRooms/' + code).remove().catch(() => {});
+        this.firebaseDb.ref('publicRooms/' + code).remove().catch(() => { });
       }
       this.loadPublicRooms();
     }
@@ -535,7 +537,7 @@
       }
       this.activeRoom = null;
       if (this.peer) {
-        try { this.peer.destroy(); } catch (e) {}
+        try { this.peer.destroy(); } catch (e) { }
         this.peer = null;
       }
       this.connections = [];
@@ -561,7 +563,7 @@
         this.peer.on('error', () => {
           // Offline / file:/// fallback continues silently via BroadcastChannel
         });
-      } catch (e) {}
+      } catch (e) { }
     }
 
     connectToPeerHost(roomCode, playerObj) {
@@ -579,14 +581,14 @@
           });
           conn.on('data', (data) => this.handlePeerData(data, conn));
         });
-        this.peer.on('error', () => {});
-      } catch (e) {}
+        this.peer.on('error', () => { });
+      } catch (e) { }
     }
 
     sendPeerAll(data) {
       this.connections.forEach(c => {
         if (c && c.open) {
-          try { c.send(data); } catch (e) {}
+          try { c.send(data); } catch (e) { }
         }
       });
     }

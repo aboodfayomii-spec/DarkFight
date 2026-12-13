@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DARKFIGHT 2D: SHADOW ECLIPSE — Combat Gods Anime Stickman Fighter</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" onerror="void 0"></script>
+</head>
+<body>
+  <!-- Main 2D Vector Canvas Viewport (Lobby Showcase + Combat Gods Arena) -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Floating Damage / Combat Text Overlay -->
+  <div id="combat-popups" class="combat-popups"></div>
+
+  <!-- Incoming Friend / Match Invite Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========================================================= -->
+  <!-- LOBBY VIEW (PUBG / FREE FIRE STYLE)                       -->
+  <!-- ========================================================= -->
+  <div id="lobby-ui" class="lobby-ui">
+    <!-- Top Bar -->
+    <header class="lobby-topbar">
+      <div class="profile-cluster" id="btn-open-account" title="Account & Rank Profile">
+        <div class="avatar-hex" id="hud-avatar-badge">DF</div>
+        <div class="profile-meta">
+          <div class="profile-name-row">
+            <span id="hud-player-name" class="player-name">ShadowFighter</span>
+            <span id="hud-player-id" class="player-id">DF-ID-1042</span>
+          </div>
+          <div class="rank-row">
+            <span id="hud-rank-badge" class="rank-badge rank-gold">GOLD II</span>
+            <span id="hud-rank-rp" class="rank-rp">1,240 RP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-header">
+        <div class="brand-title">DARKFIGHT <span>2D</span></div>
+        <div class="brand-sub">SHADOW ECLIPSE • COMBAT GODS STICKMAN</div>
+      </div>
+
+      <div class="currency-cluster">
+        <button class="vip-top-pill" id="btn-vip-top" title="VIP Cosmetics Bundle (1,500 Coins)">
+          <span>👑</span><span id="hud-vip-text">VIP 1,500 ◈</span>
+        </button>
+        <div class="wave-record-pill" title="Highest Endless Survival Wave">
+          <span>🌊</span><span>BEST WAVE: <strong id="hud-best-wave">0</strong></span>
+        </div>
+        <div class="net-pill" id="net-status-pill" title="Network & Cloud Status">
+          <span class="net-dot"></span>
+          <span id="net-status-text">P2P READY</span>
+        </div>
+        <div class="currency-pill coins" title="Coins">
+          <span class="cur-icon">◈</span>
+          <span id="hud-coins">500</span>
+        </div>
+        <div class="currency-pill gems" title="Gems">
+          <span class="cur-icon">◆</span>
+          <span id="hud-gems">2,500</span>
+        </div>
+        <button class="icon-btn" id="btn-toggle-friends" title="Friends & 1v1 Invites">
+          <span>👥</span>
+          <span class="badge-count" id="friends-online-count">2</span>
+        </button>
+        <button class="icon-btn" id="btn-sound-toggle" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btn-open-settings" title="Account / Firebase / Controls">⚙</button>
+      </div>
+    </header>
+
+    <!-- Left Navigation Dock -->
+    <nav class="lobby-left-dock">
+      <button class="dock-btn campaign-cta" id="btn-open-campaign">
+        <span class="dock-icon">🏆</span>
+        <span class="dock-label">CAMPAIGN<small>طور المراحل • 20 Stages</small></span>
+      </button>
+      <button class="dock-btn survival-cta" id="btn-start-survival">
+        <span class="dock-icon">🌊</span>
+        <span class="dock-label">SURVIVAL<small>البقاء اللانهائي • Endless</small></span>
+      </button>
+      <button class="dock-btn" data-drawer="fighters">
+        <span class="dock-icon">⚔</span>
+        <span class="dock-label">FIGHTERS<small>5 Free + 3 Coins</small></span>
+      </button>
+      <button class="dock-btn" data-drawer="shop">
+        <span class="dock-icon">👑</span>
+        <span class="dock-label">VIP &amp; STORE<small>Coins • VIP Skins</small></span>
+      </button>
+      <button class="dock-btn" data-drawer="maps">
+        <span class="dock-icon">🏛</span>
+        <span class="dock-label">ARENAS<small>8 Parallax Maps</small></span>
+      </button>
+      <button class="dock-btn" data-drawer="rooms">
+        <span class="dock-icon">🌐</span>
+        <span class="dock-label">ONLINE<small>1v1 / 2v2</small></span>
+      </button>
+      <button class="dock-btn" id="btn-quick-tutorial">
+        <span class="dock-icon">📘</span>
+        <span class="dock-label">TUTORIAL<small>دليل المبتدئ</small></span>
+      </button>
+    </nav>
+
+    <!-- Right Quick Loadout & Mode Card -->
+    <aside class="lobby-right-panel">
+      <div class="panel-card glass">
+        <div class="panel-title">SELECTED LOADOUT</div>
+        <div class="selected-fighter-card">
+          <div class="sf-badge" id="lobby-fighter-tag">SIGNATURE</div>
+          <div class="sf-name" id="lobby-fighter-name">DARK GHOST</div>
+          <div class="sf-awakening" id="lobby-fighter-awakening">Awakening: ABSOLUTE DUSK ECLIPSE</div>
+          <div class="sf-cosmetics" id="lobby-cosmetics-summary">Skin: Pure Void Black • Barehanded</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel-title">ACTIVE ARENA</div>
+        <div class="selected-map-row" id="btn-open-maps-inline">
+          <div>
+            <div class="sm-name" id="lobby-map-name">Grand Battle Library</div>
+            <div class="sm-sub" id="lobby-map-sub">المكتبة الكبيرة • Gothic Balconies & Lanterns</div>
+          </div>
+          <span class="sm-change">CHANGE ▸</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel-title">GAME MODE</div>
+        <div class="mode-pills" id="mode-selector">
+          <button class="mode-pill active" data-mode="campaign">CAMPAIGN <small>طور المراحل</small></button>
+          <button class="mode-pill" data-mode="survival">SURVIVAL <small>البقاء اللانهائي</small></button>
+          <button class="mode-pill" data-mode="ai">VS AI BOT</button>
+          <button class="mode-pill" data-mode="tutorial">TUTORIAL <small>دليل المبتدئ</small></button>
+          <button class="mode-pill" data-mode="local1v1">LOCAL 1v1</button>
+          <button class="mode-pill" data-mode="online">ONLINE ROOMS</button>
+        </div>
+
+        <div class="ai-diff-row" id="ai-diff-row">
+          <span class="diff-label">BOT LEVEL:</span>
+          <button class="diff-btn active" data-diff="noob">NOOB (Default)</button>
+          <button class="diff-btn" data-diff="medium">MEDIUM</button>
+          <button class="diff-btn" data-diff="pro">PRO</button>
+        </div>
+
+        <div class="ai-enemy-row" id="ai-enemy-row">
+          <span class="diff-label">OPPONENT:</span>
+          <select id="enemy-fighter-select" class="dark-select"></select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Showcase Hint, Instant PLAY NOW & Bottom Launch Bar -->
+    <div class="showcase-hint">LIVE 2D VECTOR PREVIEW • COMBAT GODS STICKMAN ENGINE</div>
+
+    <div class="instant-play-wrap">
+      <button class="play-now-hero" id="btn-play-now">
+        <span class="play-now-icon">▶</span>
+        <span class="play-now-text">PLAY NOW</span>
+        <span class="play-now-sub">INSTANT BATTLE • NO SIGN-IN REQUIRED</span>
+      </button>
+    </div>
+
+    <footer class="lobby-bottom-bar">
+      <div class="skill-preview-strip" id="lobby-skill-strip"></div>
+      <button class="play-cta" id="btn-start-match">
+        <span class="play-glow"></span>
+        <span class="play-text" id="play-cta-text">ENTER ARENA</span>
+        <span class="play-sub" id="play-cta-sub">VS AI (NOOB MODE) • 200 HP</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER DRAWERS & MODALS                               -->
+  <!-- ========================================================= -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <!-- Fighters Roster Drawer -->
+  <section id="drawer-fighters" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>FIGHTER ROSTER <span>(8 LEGENDS)</span></h2>
+        <p>5 Starter + 3 Special • Base Skills (1-4) & 15s Awakening Ultimates (G)</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body split-drawer">
+      <div id="fighters-grid" class="fighters-grid"></div>
+      <div id="fighter-detail-pane" class="fighter-detail-pane"></div>
+    </div>
+  </section>
+
+  <!-- Campaign 20 Stages Drawer -->
+  <section id="drawer-campaign" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>طور المراحل — STORY CAMPAIGN <span>(20 STAGES + BOSSES)</span></h2>
+        <p>Progress through 5 arcs, conquer 1v2 &amp; 45s trials, and defeat Stage 20 Final Boss: DARK GHOST: ECLIPSE LORD</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="campaign-grid" class="campaign-grid"></div>
+    </div>
+  </section>
+
+  <!-- Cosmetics & VIP Store Drawer -->
+  <section id="drawer-shop" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>VIP &amp; COSMETICS STORE <span>(COIN SHOP)</span></h2>
+        <p>Free Starter Colors included • Unlock VIP Colors &amp; Accessories using earned Coins!</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="shop-vip-banner" class="shop-vip-banner"></div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-shoptab="all">ALL ITEMS</button>
+        <button class="shop-tab" data-shoptab="colors">BODY COLORS</button>
+        <button class="shop-tab" data-shoptab="wearables">WEARABLES</button>
+        <button class="shop-reset-btn" id="btn-clear-cosmetics">RESET WEARABLES</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </section>
+
+  <!-- Maps Selector Drawer -->
+  <section id="drawer-maps" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>2D PARALLAX ARENAS <span>(8 INTERACTIVE MAPS)</span></h2>
+        <p>Multi-layered parallax stages with climbable balconies, tables, ledges & destructible props (Space x2 Flip)</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="maps-grid" class="maps-grid"></div>
+    </div>
+  </section>
+
+  <!-- Friends List Drawer -->
+  <section id="drawer-friends" class="drawer drawer-narrow hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>FRIENDS & INVITES</h2>
+        <p>Your ID: <strong id="friends-my-id">DF-ID-1042</strong></p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="friend-add-box">
+        <input type="text" id="friend-search-input" class="dark-input" placeholder="Search Player ID (e.g. DF-ID-8821) or Name..." />
+        <button class="action-btn" id="btn-add-friend">ADD FRIEND</button>
+      </div>
+      <div class="friends-section-title">FRIEND LIST & 1V1 INVITES</div>
+      <div id="friends-list" class="friends-list"></div>
+    </div>
+  </section>
+
+  <!-- Multi-Room Online Browser Drawer -->
+  <section id="drawer-rooms" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>MULTI-ROOM ONLINE <span>(1v1 / 2v2)</span></h2>
+        <p>Create or join Public/Private rooms (DF-XXXX) via PeerJS P2P, Local Multi-Tab, or Firebase Cloud</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body online-grid">
+      <div class="online-col">
+        <h3>CREATE ROOM</h3>
+        <div class="form-group">
+          <label>Room Name</label>
+          <input type="text" id="room-create-name" class="dark-input" value="Shadow Duel Arena" maxlength="28" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Format</label>
+            <select id="room-create-format" class="dark-select">
+              <option value="1v1">1v1 Duel (2 Players)</option>
+              <option value="2v2">2v2 Team Battle (4 Players)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Visibility</label>
+            <select id="room-create-vis" class="dark-select">
+              <option value="public">Public Room</option>
+              <option value="private">Private (Code Only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Arena Map</label>
+          <select id="room-create-map" class="dark-select"></select>
+        </div>
+        <button class="action-btn full" id="btn-create-room">CREATE ROOM (DF-XXXX)</button>
+
+        <div class="divider"></div>
+
+        <h3>JOIN BY CODE</h3>
+        <div class="join-code-row">
+          <input type="text" id="room-join-code" class="dark-input uppercase" placeholder="DF-XXXX" maxlength="10" />
+          <button class="action-btn" id="btn-join-code">JOIN</button>
+        </div>
+      </div>
+
+      <div class="online-col">
+        <div class="rooms-list-header">
+          <h3>PUBLIC ROOMS BROWSER</h3>
+          <button class="mini-btn" id="btn-refresh-rooms">↻ REFRESH</button>
+        </div>
+        <div id="public-rooms-list" class="public-rooms-list"></div>
+
+        <!-- Active Waiting Room Box -->
+        <div id="active-room-panel" class="active-room-panel hidden">
+          <div class="active-room-top">
+            <div>
+              <span class="room-code-badge" id="active-room-code">DF-4821</span>
+              <strong id="active-room-title">Shadow Duel Arena</strong>
+            </div>
+            <button class="mini-btn danger" id="btn-leave-room">LEAVE</button>
+          </div>
+          <div class="active-room-meta" id="active-room-meta">Format: 1v1 • Map: Grand Ancient Library</div>
+          <div id="active-room-slots" class="active-room-slots"></div>
+          <div class="active-room-actions">
+            <button class="action-btn" id="btn-fill-ai-room">FILL EMPTY SLOTS WITH BOTS & START</button>
+            <button class="action-btn primary" id="btn-start-online-match">START MATCH</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls & Combat Guide Drawer -->
+  <section id="drawer-controls" class="drawer hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>CONTROLS & TSB COMBAT SYSTEM</h2>
+        <p>Master M1 combos, Double-Jump Flips, Blocks, Dashes, Awakening (G), and 10% HP Finishers</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body controls-grid">
+      <div class="ctrl-card">
+        <h3>PLAYER 1 / SOLO / ONLINE</h3>
+        <ul>
+          <li><span>Move Left / Right</span><kbd>A</kbd> / <kbd>D</kbd></li>
+          <li><span>Jump & Double-Jump Flip</span><kbd>Space</kbd> (x2) or <kbd>W</kbd></li>
+          <li><span>Drop Through Platform</span><kbd>S</kbd></li>
+          <li><span>4-Hit M1 Combo (8 dmg)</span><kbd>Left Click</kbd> or <kbd>E</kbd></li>
+          <li><span>Energy Guard (2s Max, 3s CD)</span><kbd>F</kbd> (Hold)</li>
+          <li><span>Flash Dash + Afterimages</span><kbd>Q</kbd> or <kbd>Shift</kbd></li>
+          <li><span>Base / Awakened Skills</span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></li>
+          <li><span>Awakening (15s, 3x Power)</span><kbd>G</kbd> (at 100%)</li>
+        </ul>
+      </div>
+      <div class="ctrl-card">
+        <h3>PLAYER 2 (LOCAL 1v1 SAME KEYBOARD)</h3>
+        <ul>
+          <li><span>Move Left / Right</span><kbd>←</kbd> / <kbd>→</kbd></li>
+          <li><span>Jump & Double-Jump Flip</span><kbd>↑</kbd> (x2)</li>
+          <li><span>Drop Through Platform</span><kbd>↓</kbd></li>
+          <li><span>4-Hit M1 Combo</span><kbd>K</kbd></li>
+          <li><span>Block (Hold)</span><kbd>L</kbd></li>
+          <li><span>Shadow Dash</span><kbd>;</kbd></li>
+          <li><span>Skills 1 - 4</span><kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></li>
+          <li><span>Awakening Mode (15s)</span><kbd>H</kbd></li>
+        </ul>
+      </div>
+      <div class="ctrl-card wide">
+        <h3>10% HP EXECUTION / FINISHER CUTSCENE SYSTEM</h3>
+        <p>When an opponent reaches <strong>20 HP or less (≤ 10% of 200 HP)</strong>, hitting them with <strong>any Skill (1, 2, 3, or 4)</strong> (NOT basic M1 clicks!) triggers a cinematic slow-motion Finisher Cutscene custom-tailored to that skill to finish the match!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Account / Firebase Setup Modal -->
+  <section id="drawer-settings" class="drawer drawer-narrow hidden">
+    <div class="drawer-header">
+      <div>
+        <h2>ACCOUNT & CLOUD SYNC</h2>
+        <p>Profile persistence, Firebase Auth/RTDB config & Audio</p>
+      </div>
+      <button class="close-btn" data-close-drawer>✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label>Fighter Name / Display Name</label>
+        <input type="text" id="account-name-input" class="dark-input" maxlength="20" />
+      </div>
+      <div class="form-group">
+        <label>Profile Tag / Optional Email</label>
+        <input type="email" id="account-email-input" class="dark-input" placeholder="Optional nickname or email" />
+      </div>
+      <button class="action-btn full" id="btn-save-account">SAVE PROFILE</button>
+
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>Firebase Web Config JSON (Optional — for Global Cloud Rooms & Friends)</label>
+        <textarea id="firebase-config-input" class="dark-textarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}'></textarea>
+      </div>
+      <button class="action-btn full" id="btn-connect-firebase">CONNECT FIREBASE CLOUD</button>
+      <p class="hint-text">Works offline/file:/// automatically via local profile + PeerJS P2P (`0.peerjs.com`) + BroadcastChannel even without Firebase configured.</p>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- IN-MATCH COMBAT HUD                                       -->
+  <!-- ========================================================= -->
+  <div id="combat-hud" class="combat-hud hidden">
+    <!-- Top Health & Team Bars -->
+    <div class="combat-topbar">
+      <!-- Team 1 (Left) -->
+      <div class="team-bars left" id="hud-team-left">
+        <div class="fighter-hud-bar" id="hud-slot-0">
+          <div class="fhb-header">
+            <span class="fhb-name" id="fhb-name-0">DARK GHOST</span>
+            <span class="fhb-hp-num" id="fhb-hp-0">200 / 200</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-trail" id="fhb-trail-0"></div>
+            <div class="hp-fill" id="fhb-fill-0"></div>
+            <div class="hp-threshold-mark" title="10% Finisher Threshold (20 HP)"></div>
+          </div>
+          <div class="sub-bars">
+            <div class="guard-track" title="Guard Shield Meter"><div class="guard-fill" id="fhb-guard-0"></div></div>
+            <span class="status-tag" id="fhb-tag-0"></span>
+          </div>
+        </div>
+        <div class="fighter-hud-bar ally hidden" id="hud-slot-2">
+          <div class="fhb-header">
+            <span class="fhb-name" id="fhb-name-2">ALLY</span>
+            <span class="fhb-hp-num" id="fhb-hp-2">200 / 200</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-trail" id="fhb-trail-2"></div>
+            <div class="hp-fill" id="fhb-fill-2"></div>
+            <div class="hp-threshold-mark"></div>
+          </div>
+          <div class="sub-bars">
+            <div class="guard-track"><div class="guard-fill" id="fhb-guard-2"></div></div>
+            <span class="status-tag" id="fhb-tag-2"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Match Info -->
+      <div class="match-center-hud">
+        <div class="match-mode-badge" id="hud-match-mode">VS AI • NOOB</div>
+        <div class="match-timer" id="hud-match-timer">180</div>
+        <div class="stage-objective-pill hidden" id="stage-objective-pill">Objective</div>
+        <div class="match-controls-mini">
+          <button class="hud-mini-btn" id="btn-hud-sound" title="Toggle Sound">🔊</button>
+          <button class="hud-mini-btn" id="btn-hud-exit" title="Return to Lobby">Lobby</button>
+        </div>
+      </div>
+
+      <!-- Team 2 (Right) -->
+      <div class="team-bars right" id="hud-team-right">
+        <div class="fighter-hud-bar" id="hud-slot-1">
+          <div class="fhb-header">
+            <span class="fhb-hp-num" id="fhb-hp-1">200 / 200</span>
+            <span class="fhb-name" id="fhb-name-1">SAMURAI</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-trail" id="fhb-trail-1"></div>
+            <div class="hp-fill enemy" id="fhb-fill-1"></div>
+            <div class="hp-threshold-mark left"></div>
+          </div>
+          <div class="sub-bars">
+            <span class="status-tag" id="fhb-tag-1"></span>
+            <div class="guard-track"><div class="guard-fill" id="fhb-guard-1"></div></div>
+          </div>
+        </div>
+        <div class="fighter-hud-bar ally hidden" id="hud-slot-3">
+          <div class="fhb-header">
+            <span class="fhb-hp-num" id="fhb-hp-3">200 / 200</span>
+            <span class="fhb-name" id="fhb-name-3">ENEMY 2</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-trail" id="fhb-trail-3"></div>
+            <div class="hp-fill enemy" id="fhb-fill-3"></div>
+            <div class="hp-threshold-mark left"></div>
+          </div>
+          <div class="sub-bars">
+            <span class="status-tag" id="fhb-tag-3"></span>
+            <div class="guard-track"><div class="guard-fill" id="fhb-guard-3"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Execute Ready & Eclipse Domain Alert Banners -->
+    <div id="execute-ready-banner" class="execute-ready-banner hidden">
+      ⚡ ENEMY AT ≤10% HP (≤20) — HIT WITH ANY SKILL [1-4] FOR FINISHER CUTSCENE!
+    </div>
+    <div id="eclipse-blind-banner" class="eclipse-blind-banner hidden">
+      👁️ TOTAL ECLIPSE DOMAIN — OPPONENT BLINDED (5.0s)
+    </div>
+
+    <!-- Combo Counter -->
+    <div id="combo-counter" class="combo-counter hidden">
+      <div class="combo-num" id="combo-num">4</div>
+      <div class="combo-label">HIT COMBO</div>
+    </div>
+
+    <!-- Interactive Beginner's Tutorial Guide Overlay -->
+    <div id="tutorial-overlay" class="tutorial-overlay hidden">
+      <div class="tut-header">
+        <span>📘 BEGINNER'S TUTORIAL • دليل المبتدئ</span>
+        <span id="tut-progress">1 / 8</span>
+      </div>
+      <div class="tut-current-box">
+        <div class="tut-step-title" id="tut-step-title">Move Left & Right</div>
+        <div class="tut-step-desc" id="tut-step-desc">Press A and D to move across the arena.</div>
+      </div>
+      <div class="tut-steps-list" id="tut-steps-list"></div>
+      <div class="tut-footer">
+        <button class="mini-btn" id="btn-tut-skip-step">SKIP STEP ▸</button>
+        <button class="mini-btn" id="btn-tut-reset">RESET HP</button>
+      </div>
+    </div>
+
+    <!-- Local 1v1 P2 Mini Hint -->
+    <div id="local-p2-hint" class="local-p2-hint hidden">
+      P2 CONTROLS: <kbd>←→</kbd> Move • <kbd>↑</kbd>x2 Flip • <kbd>↓</kbd> Drop • <kbd>K</kbd> M1 • <kbd>L</kbd> Block • <kbd>;</kbd> Dash • <kbd>U I O P</kbd> Skills • <kbd>H</kbd> Awaken
+    </div>
+
+    <!-- Bottom Center TSB Skill Hotbar & Awakening Gauge -->
+    <div class="tsb-hotbar-wrap">
+      <div class="awakening-bar-container" id="awakening-container">
+        <div class="awakening-bar-bg">
+          <div class="awakening-bar-fill" id="awakening-fill"></div>
+        </div>
+        <div class="awakening-label" id="awakening-label">AWAKENING: 0%</div>
+      </div>
+
+      <div class="quick-actions-row">
+        <button class="action-pill" id="btn-touch-m1" title="Left Click / E">M1 [LMB]</button>
+        <button class="action-pill" id="btn-touch-block" title="Hold F">BLOCK [F]</button>
+        <button class="action-pill" id="btn-touch-dash" title="Q / Shift">DASH [Q]</button>
+        <button class="action-pill" id="btn-touch-jump" title="Space x2">FLIP [SPACE]</button>
+      </div>
+
+      <div class="skill-hotbar" id="skill-hotbar">
+        <!-- Populated dynamically for slots 1-4 -->
+      </div>
+    </div>
+
+    <!-- Center Round / Announcer Banner -->
+    <div id="announcer-banner" class="announcer-banner hidden">FIGHT!</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 10% HP FINISHER CUTSCENE LETTERBOX OVERLAY               -->
+  <!-- ========================================================= -->
+  <div id="finisher-overlay" class="finisher-overlay hidden">
+    <div class="cinema-bar top"></div>
+    <div class="finisher-flash" id="finisher-flash"></div>
+    <div class="finisher-title-card">
+      <div class="finisher-tag">10% HP EXECUTION FINISHER</div>
+      <div class="finisher-name" id="finisher-title-name">DUSK MIRAGE DECAPITATION</div>
+      <div class="finisher-sub" id="finisher-title-sub">DARK GHOST • ULTIMATE SLASH</div>
+    </div>
+    <div class="cinema-bar bottom"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POST-MATCH RESULT OVERLAY                                 -->
+  <!-- ========================================================= -->
+  <div id="result-overlay" class="result-overlay hidden">
+    <div class="result-card glass">
+      <div class="result-badge" id="result-badge">VICTORY</div>
+      <div class="result-stars hidden" id="result-stars">★★★</div>
+      <h2 id="result-headline">SHADOW ECLIPSE TRIUMPH</h2>
+      <p id="result-sub">Executed with Dark Scythe Finisher</p>
+      <div class="result-unlock-banner hidden" id="result-unlock-banner"></div>
+      <div class="result-stats">
+        <div class="rstat"><span id="rstat-dmg">200</span><small>DAMAGE</small></div>
+        <div class="rstat"><span id="rstat-combo">8</span><small>MAX COMBO</small></div>
+        <div class="rstat"><span id="rstat-coins">+150</span><small>COINS</small></div>
+        <div class="rstat"><span id="rstat-rp">+35</span><small>RANK RP</small></div>
+      </div>
+      <div class="result-actions">
+        <button class="action-btn primary hidden" id="btn-next-stage">المرحلة التالية (NEXT STAGE) ▸</button>
+        <button class="action-btn primary" id="btn-rematch">REMATCH</button>
+        <button class="action-btn" id="btn-result-lobby">RETURN TO LOBBY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standard Scripts (Zero CORS Module Errors on file:/// and GitHub Pages) -->
+  <script src="lib/peerjs.min.js"></script>
+  <script src="lib/firebase-app-compat.js"></script>
+  <script src="lib/firebase-auth-compat.js"></script>
+  <script src="lib/firebase-database-compat.js"></script>
+
+  <script src="fighters.js"></script>
+  <script src="arenas.js"></script>
+  <script src="campaign.js"></script>
+  <script src="engine2d.js"></script>
+  <script src="network.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

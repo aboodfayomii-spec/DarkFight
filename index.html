@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DARKFIGHT 2D: SHADOW ECLIPSE — Combat Gods Anime Stickman Fighter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0d14'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2a54'>DF</text></svg>" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" async onerror="void 0"></script>
 </head>
+
 <body>
   <!-- Main 2D Vector Canvas Viewport (Lobby Showcase + Combat Gods Arena) -->
   <canvas id="game-canvas"></canvas>
@@ -72,11 +75,13 @@
 
     <!-- Left Navigation Dock -->
     <nav class="lobby-left-dock">
-      <button class="dock-btn campaign-cta" id="btn-open-campaign" onclick="window.dfOpenCampaign && window.dfOpenCampaign()">
+      <button class="dock-btn campaign-cta" id="btn-open-campaign"
+        onclick="window.dfOpenCampaign && window.dfOpenCampaign()">
         <span class="dock-icon">🏆</span>
         <span class="dock-label">CAMPAIGN<small>طور المراحل • 20 Stages</small></span>
       </button>
-      <button class="dock-btn survival-cta" id="btn-start-survival" onclick="window.dfStartSurvival && window.dfStartSurvival()">
+      <button class="dock-btn survival-cta" id="btn-start-survival"
+        onclick="window.dfStartSurvival && window.dfStartSurvival()">
         <span class="dock-icon">🌊</span>
         <span class="dock-label">SURVIVAL<small>البقاء اللانهائي • Endless</small></span>
       </button>
@@ -196,7 +201,8 @@
     <div class="drawer-header">
       <div>
         <h2>طور المراحل — STORY CAMPAIGN <span>(20 STAGES + BOSSES)</span></h2>
-        <p>Progress through 5 arcs, conquer 1v2 &amp; 45s trials, and defeat Stage 20 Final Boss: DARK GHOST: ECLIPSE LORD</p>
+        <p>Progress through 5 arcs, conquer 1v2 &amp; 45s trials, and defeat Stage 20 Final Boss: DARK GHOST: ECLIPSE
+          LORD</p>
       </div>
       <button class="close-btn" data-close-drawer>✕</button>
     </div>
@@ -231,7 +237,8 @@
     <div class="drawer-header">
       <div>
         <h2>2D PARALLAX ARENAS <span>(8 INTERACTIVE MAPS)</span></h2>
-        <p>Multi-layered parallax stages with climbable balconies, tables, ledges & destructible props (Space x2 Flip)</p>
+        <p>Multi-layered parallax stages with climbable balconies, tables, ledges & destructible props (Space x2 Flip)
+        </p>
       </div>
       <button class="close-btn" data-close-drawer>✕</button>
     </div>
@@ -251,7 +258,8 @@
     </div>
     <div class="drawer-body">
       <div class="friend-add-box">
-        <input type="text" id="friend-search-input" class="dark-input" placeholder="Search Player ID (e.g. DF-ID-8821) or Name..." />
+        <input type="text" id="friend-search-input" class="dark-input"
+          placeholder="Search Player ID (e.g. DF-ID-8821) or Name..." />
         <button class="action-btn" id="btn-add-friend">ADD FRIEND</button>
       </div>
       <div class="friends-section-title">FRIEND LIST & 1V1 INVITES</div>
@@ -371,7 +379,9 @@
       </div>
       <div class="ctrl-card wide">
         <h3>10% HP EXECUTION / FINISHER CUTSCENE SYSTEM</h3>
-        <p>When an opponent reaches <strong>20 HP or less (≤ 10% of 200 HP)</strong>, hitting them with <strong>any Skill (1, 2, 3, or 4)</strong> (NOT basic M1 clicks!) triggers a cinematic slow-motion Finisher Cutscene custom-tailored to that skill to finish the match!</p>
+        <p>When an opponent reaches <strong>20 HP or less (≤ 10% of 200 HP)</strong>, hitting them with <strong>any
+            Skill (1, 2, 3, or 4)</strong> (NOT basic M1 clicks!) triggers a cinematic slow-motion Finisher Cutscene
+          custom-tailored to that skill to finish the match!</p>
       </div>
     </div>
   </section>
@@ -400,10 +410,12 @@
 
       <div class="form-group">
         <label>Firebase Web Config JSON (Optional — for Global Cloud Rooms & Friends)</label>
-        <textarea id="firebase-config-input" class="dark-textarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}'></textarea>
+        <textarea id="firebase-config-input" class="dark-textarea" rows="5"
+          placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}'></textarea>
       </div>
       <button class="action-btn full" id="btn-connect-firebase">CONNECT FIREBASE CLOUD</button>
-      <p class="hint-text">Works offline/file:/// automatically via local profile + PeerJS P2P (`0.peerjs.com`) + BroadcastChannel even without Firebase configured.</p>
+      <p class="hint-text">Works offline/file:/// automatically via local profile + PeerJS P2P (`0.peerjs.com`) +
+        BroadcastChannel even without Firebase configured.</p>
     </div>
   </section>
 
@@ -426,7 +438,9 @@
             <div class="hp-threshold-mark" title="10% Finisher Threshold (20 HP)"></div>
           </div>
           <div class="sub-bars">
-            <div class="guard-track" title="Guard Shield Meter"><div class="guard-fill" id="fhb-guard-0"></div></div>
+            <div class="guard-track" title="Guard Shield Meter">
+              <div class="guard-fill" id="fhb-guard-0"></div>
+            </div>
             <span class="status-tag" id="fhb-tag-0"></span>
           </div>
         </div>
@@ -441,7 +455,9 @@
             <div class="hp-threshold-mark"></div>
           </div>
           <div class="sub-bars">
-            <div class="guard-track"><div class="guard-fill" id="fhb-guard-2"></div></div>
+            <div class="guard-track">
+              <div class="guard-fill" id="fhb-guard-2"></div>
+            </div>
             <span class="status-tag" id="fhb-tag-2"></span>
           </div>
         </div>
@@ -472,7 +488,9 @@
           </div>
           <div class="sub-bars">
             <span class="status-tag" id="fhb-tag-1"></span>
-            <div class="guard-track"><div class="guard-fill" id="fhb-guard-1"></div></div>
+            <div class="guard-track">
+              <div class="guard-fill" id="fhb-guard-1"></div>
+            </div>
           </div>
         </div>
         <div class="fighter-hud-bar ally hidden" id="hud-slot-3">
@@ -487,7 +505,9 @@
           </div>
           <div class="sub-bars">
             <span class="status-tag" id="fhb-tag-3"></span>
-            <div class="guard-track"><div class="guard-fill" id="fhb-guard-3"></div></div>
+            <div class="guard-track">
+              <div class="guard-fill" id="fhb-guard-3"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -526,7 +546,8 @@
 
     <!-- Local 1v1 P2 Mini Hint -->
     <div id="local-p2-hint" class="local-p2-hint hidden">
-      P2 CONTROLS: <kbd>←→</kbd> Move • <kbd>↑</kbd>x2 Flip • <kbd>↓</kbd> Drop • <kbd>K</kbd> M1 • <kbd>L</kbd> Block • <kbd>;</kbd> Dash • <kbd>U I O P</kbd> Skills • <kbd>H</kbd> Awaken
+      P2 CONTROLS: <kbd>←→</kbd> Move • <kbd>↑</kbd>x2 Flip • <kbd>↓</kbd> Drop • <kbd>K</kbd> M1 • <kbd>L</kbd> Block •
+      <kbd>;</kbd> Dash • <kbd>U I O P</kbd> Skills • <kbd>H</kbd> Awaken
     </div>
 
     <!-- Bottom Center TSB Skill Hotbar & Awakening Gauge -->
@@ -593,11 +614,6 @@
   </div>
 
   <!-- Standard Scripts (Zero CORS Module Errors on file:/// and GitHub Pages) -->
-  <script src="lib/peerjs.min.js"></script>
-  <script src="lib/firebase-app-compat.js"></script>
-  <script src="lib/firebase-auth-compat.js"></script>
-  <script src="lib/firebase-database-compat.js"></script>
-
   <script src="fighters.js"></script>
   <script src="arenas.js"></script>
   <script src="campaign.js"></script>
@@ -605,4 +621,5 @@
   <script src="network.js"></script>
   <script src="ui.js"></script>
 </body>
+
 </html>

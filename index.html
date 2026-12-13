@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DARKFIGHT 2D: SHADOW ECLIPSE — Combat Gods Anime Stickman Fighter</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" onerror="void 0"></script>
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js" async onerror="void 0"></script>
 </head>
 <body>
   <!-- Main 2D Vector Canvas Viewport (Lobby Showcase + Combat Gods Arena) -->
@@ -72,15 +72,15 @@
 
     <!-- Left Navigation Dock -->
     <nav class="lobby-left-dock">
-      <button class="dock-btn campaign-cta" id="btn-open-campaign">
+      <button class="dock-btn campaign-cta" id="btn-open-campaign" onclick="window.dfOpenCampaign && window.dfOpenCampaign()">
         <span class="dock-icon">🏆</span>
         <span class="dock-label">CAMPAIGN<small>طور المراحل • 20 Stages</small></span>
       </button>
-      <button class="dock-btn survival-cta" id="btn-start-survival">
+      <button class="dock-btn survival-cta" id="btn-start-survival" onclick="window.dfStartSurvival && window.dfStartSurvival()">
         <span class="dock-icon">🌊</span>
         <span class="dock-label">SURVIVAL<small>البقاء اللانهائي • Endless</small></span>
       </button>
-      <button class="dock-btn" data-drawer="fighters">
+      <button class="dock-btn" data-drawer="fighters" onclick="window.dfOpenFighters && window.dfOpenFighters()">
         <span class="dock-icon">⚔</span>
         <span class="dock-label">FIGHTERS<small>5 Free + 3 Coins</small></span>
       </button>
@@ -88,7 +88,7 @@
         <span class="dock-icon">👑</span>
         <span class="dock-label">VIP &amp; STORE<small>Coins • VIP Skins</small></span>
       </button>
-      <button class="dock-btn" data-drawer="maps">
+      <button class="dock-btn" data-drawer="maps" onclick="window.dfOpenArenas && window.dfOpenArenas()">
         <span class="dock-icon">🏛</span>
         <span class="dock-label">ARENAS<small>8 Parallax Maps</small></span>
       </button>
@@ -96,7 +96,7 @@
         <span class="dock-icon">🌐</span>
         <span class="dock-label">ONLINE<small>1v1 / 2v2</small></span>
       </button>
-      <button class="dock-btn" id="btn-quick-tutorial">
+      <button class="dock-btn" id="btn-quick-tutorial" onclick="window.dfStartTutorial && window.dfStartTutorial()">
         <span class="dock-icon">📘</span>
         <span class="dock-label">TUTORIAL<small>دليل المبتدئ</small></span>
       </button>
@@ -107,10 +107,10 @@
       <div class="panel-card glass">
         <div class="panel-title">SELECTED LOADOUT</div>
         <div class="selected-fighter-card">
-          <div class="sf-badge" id="lobby-fighter-tag">SIGNATURE</div>
-          <div class="sf-name" id="lobby-fighter-name">DARK GHOST</div>
-          <div class="sf-awakening" id="lobby-fighter-awakening">Awakening: ABSOLUTE DUSK ECLIPSE</div>
-          <div class="sf-cosmetics" id="lobby-cosmetics-summary">Skin: Pure Void Black • Barehanded</div>
+          <div class="sf-badge" id="lobby-fighter-tag">STARTER</div>
+          <div class="sf-name" id="lobby-fighter-name">KJ</div>
+          <div class="sf-awakening" id="lobby-fighter-awakening">Awakening: 20 SERIES MODE</div>
+          <div class="sf-cosmetics" id="lobby-cosmetics-summary">Skin: Classic White • Barehanded Martial Arts</div>
         </div>
 
         <div class="divider"></div>
@@ -154,7 +154,7 @@
     <div class="showcase-hint">LIVE 2D VECTOR PREVIEW • COMBAT GODS STICKMAN ENGINE</div>
 
     <div class="instant-play-wrap">
-      <button class="play-now-hero" id="btn-play-now">
+      <button class="play-now-hero" id="btn-play-now" onclick="window.dfPlayNow && window.dfPlayNow()">
         <span class="play-now-icon">▶</span>
         <span class="play-now-text">PLAY NOW</span>
         <span class="play-now-sub">INSTANT BATTLE • NO SIGN-IN REQUIRED</span>
@@ -163,7 +163,7 @@
 
     <footer class="lobby-bottom-bar">
       <div class="skill-preview-strip" id="lobby-skill-strip"></div>
-      <button class="play-cta" id="btn-start-match">
+      <button class="play-cta" id="btn-start-match" onclick="window.dfEnterArena && window.dfEnterArena()">
         <span class="play-glow"></span>
         <span class="play-text" id="play-cta-text">ENTER ARENA</span>
         <span class="play-sub" id="play-cta-sub">VS AI (NOOB MODE) • 200 HP</span>

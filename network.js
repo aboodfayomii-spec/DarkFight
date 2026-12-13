@@ -65,6 +65,11 @@
             p.rankTitle = p.rankTitle || '';
             p.bestSurvivalWave = p.bestSurvivalWave || 0;
             p.campaign = p.campaign || { unlockedStage: 1, stars: {} };
+            p.selectedFighter = p.selectedFighter || 'kj';
+            p.selectedMap = p.selectedMap || 'library';
+            p.cosmetics = p.cosmetics || { bodyColor: 'classic_white', head: null, neck: null, coat: null };
+            if (!p.cosmetics.bodyColor) p.cosmetics.bodyColor = 'classic_white';
+            if (typeof p.coins !== 'number') p.coins = 500;
             return p;
           }
         }
@@ -87,7 +92,7 @@
         rankTitle: '',
         bestSurvivalWave: 0,
         campaign: { unlockedStage: 1, stars: {} },
-        selectedFighter: 'samurai',
+        selectedFighter: 'kj',
         selectedMap: 'library',
         cosmetics: {
           bodyColor: 'classic_white',

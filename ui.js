@@ -3,11 +3,39 @@
   'use strict';
 
   const DF = global.DF;
+  let appBooted = false;
+  let actions = {};
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function safeInvoke(name) {
+    try {
+      if (!appBooted && document.readyState !== 'loading') {
+        bootApp();
+      }
+      if (actions[name]) actions[name]();
+    } catch (e) { }
+  }
+
+  global.dfPlayNow = () => safeInvoke('playNow');
+  global.dfEnterArena = () => safeInvoke('enterArena');
+  global.dfOpenCampaign = () => safeInvoke('openCampaign');
+  global.dfStartSurvival = () => safeInvoke('startSurvival');
+  global.dfOpenFighters = () => safeInvoke('openFighters');
+  global.dfOpenArenas = () => safeInvoke('openArenas');
+  global.dfStartTutorial = () => safeInvoke('startTutorial');
+
+  function bootApp() {
+    if (appBooted) return;
+    appBooted = true;
+
     const canvas = document.getElementById('game-canvas');
     const engine = new DF.GameEngine2D(canvas);
     const net = new DF.NetworkManager();
+
+    // Ensure default player state (KJ style, Classic White skin, 500 Coins) on first load
+    if (!net.profile.selectedFighter) net.profile.selectedFighter = 'kj';
+    if (!net.profile.cosmetics) net.profile.cosmetics = { bodyColor: 'classic_white', head: null, neck: null, coat: null };
+    if (!net.profile.cosmetics.bodyColor) net.profile.cosmetics.bodyColor = 'classic_white';
+    if (typeof net.profile.coins !== 'number') net.profile.coins = 500;
 
     let selectedMode = 'campaign'; // 'campaign' | 'survival' | 'ai' | 'tutorial' | 'local1v1' | 'online'
     let selectedDiff = 'noob';
@@ -21,7 +49,7 @@
         if (typeof global.PokiSDK !== 'undefined' && global.PokiSDK && typeof global.PokiSDK[method] === 'function') {
           return global.PokiSDK[method]();
         }
-      } catch (e) {}
+      } catch (e) { }
       return undefined;
     }
 
@@ -101,6 +129,7 @@
     });
 
     document.querySelectorAll('.dock-btn[data-drawer]').forEach(btn => {
+      btn.removeAttribute('onclick');
       btn.addEventListener('click', () => openDrawer(btn.dataset.drawer));
     });
 
@@ -108,11 +137,19 @@
     $('btn-toggle-friends').addEventListener('click', () => openDrawer('friends'));
     $('btn-open-settings').addEventListener('click', () => openDrawer('settings'));
     $('btn-open-account').addEventListener('click', () => openDrawer('settings'));
-    $('btn-open-campaign').addEventListener('click', () => openDrawer('campaign'));
-    $('btn-start-survival').addEventListener('click', () => {
+
+    actions.openCampaign = () => openDrawer('campaign');
+    actions.startSurvival = () => {
       engine.sound.playClick();
       launchSurvivalMode();
-    });
+    };
+    actions.openFighters = () => openDrawer('fighters');
+    actions.openArenas = () => openDrawer('maps');
+
+    $('btn-open-campaign').removeAttribute('onclick');
+    $('btn-open-campaign').addEventListener('click', actions.openCampaign);
+    $('btn-start-survival').removeAttribute('onclick');
+    $('btn-start-survival').addEventListener('click', actions.startSurvival);
     $('btn-vip-top').addEventListener('click', () => {
       openDrawer('shop');
     });
@@ -296,8 +333,8 @@
           <div class="fc-top">
             <span class="fc-tier ${f.tier}">${f.coinPrice ? (unlocked ? 'UNLOCKED ✓' : 'SPECIAL') : 'FREE STARTER'}</span>
             ${f.coinPrice && !unlocked
-              ? `<span class="fc-price-pill">${f.coinPrice.toLocaleString()} ◈</span>`
-              : `<span class="fc-dot" style="background:${f.auraColor};box-shadow:0 0 10px ${f.auraColor}"></span>`}
+            ? `<span class="fc-price-pill">${f.coinPrice.toLocaleString()} ◈</span>`
+            : `<span class="fc-dot" style="background:${f.auraColor};box-shadow:0 0 10px ${f.auraColor}"></span>`}
           </div>
           <div class="fc-name">${f.name}</div>
           <div class="fc-sub">${f.title} • ${f.weaponLabel}</div>
@@ -837,10 +874,10 @@
 
       const modeLabel = config.matchType === 'campaign' ? `STAGE ${config.stageNum}`
         : config.matchType === 'survival' ? 'ENDLESS SURVIVAL'
-        : config.matchType === 'tutorial' ? 'BEGINNER TUTORIAL'
-        : config.matchType === 'local1v1' ? 'LOCAL 1v1'
-        : config.matchType === 'online' ? 'ONLINE BATTLE'
-        : `VS AI • ${config.aiDifficulty.toUpperCase()}`;
+          : config.matchType === 'tutorial' ? 'BEGINNER TUTORIAL'
+            : config.matchType === 'local1v1' ? 'LOCAL 1v1'
+              : config.matchType === 'online' ? 'ONLINE BATTLE'
+                : `VS AI • ${config.aiDifficulty.toUpperCase()}`;
       $('hud-match-mode').textContent = modeLabel;
 
       engine.startMatch(config);
@@ -880,7 +917,7 @@
       refreshLobbyHUD();
     }
 
-    $('btn-play-now').addEventListener('click', () => {
+    actions.playNow = () => {
       engine.sound.playClick();
       if (selectedMode === 'campaign') {
         launchCampaignStage(net.profile.campaign.unlockedStage || 1);
@@ -893,9 +930,9 @@
       } else {
         launchMatch(buildLocalMatchConfig('ai'));
       }
-    });
+    };
 
-    $('btn-start-match').addEventListener('click', () => {
+    actions.enterArena = () => {
       engine.sound.playClick();
       if (selectedMode === 'campaign') {
         launchCampaignStage(net.profile.campaign.unlockedStage || 1);
@@ -910,12 +947,21 @@
         return;
       }
       launchMatch(buildLocalMatchConfig());
-    });
+    };
 
-    $('btn-quick-tutorial').addEventListener('click', () => {
+    actions.startTutorial = () => {
       engine.sound.playClick();
       launchMatch(buildLocalMatchConfig('tutorial'));
-    });
+    };
+
+    $('btn-play-now').removeAttribute('onclick');
+    $('btn-play-now').addEventListener('click', actions.playNow);
+
+    $('btn-start-match').removeAttribute('onclick');
+    $('btn-start-match').addEventListener('click', actions.enterArena);
+
+    $('btn-quick-tutorial').removeAttribute('onclick');
+    $('btn-quick-tutorial').addEventListener('click', actions.startTutorial);
 
     $('btn-hud-exit').addEventListener('click', () => {
       engine.sound.playClick();
@@ -1138,10 +1184,10 @@
 
         $('fhb-tag-' + i).textContent = f.state === 'guardBreak' ? 'GUARD BROKEN!'
           : f.state === 'block' ? `GUARD ${f.blockTimeLeft.toFixed(1)}s`
-          : f.blockCooldown > 0 ? `SHIELD CD ${f.blockCooldown.toFixed(1)}s`
-          : f.state === 'stun' ? 'STUNNED!'
-          : inExecuteRange ? '≤10% EXECUTE!'
-          : f.awakened ? '3X AWAKENED' : '';
+            : f.blockCooldown > 0 ? `SHIELD CD ${f.blockCooldown.toFixed(1)}s`
+              : f.state === 'stun' ? 'STUNNED!'
+                : inExecuteRange ? '≤10% EXECUTE!'
+                  : f.awakened ? '3X AWAKENED' : '';
       }
 
       $('execute-ready-banner').classList.toggle('hidden', !anyEnemyExecuteReady || !!eng.finisherState);
@@ -1238,16 +1284,27 @@
     });
 
     // =========================================================
-    // INITIAL BOOTSTRAP & POKI SDK INIT
+    // INITIAL BOOTSTRAP & NON-BLOCKING POKI SDK INIT
     // =========================================================
     populateSelects();
     refreshLobbyHUD();
     engine.enterLobbyShowcase(net.profile.selectedFighter, net.profile.cosmetics);
 
-    if (typeof global.PokiSDK !== 'undefined' && global.PokiSDK && typeof global.PokiSDK.init === 'function') {
-      global.PokiSDK.init()
-        .then(() => { pokiCall('gameLoadingFinished'); })
-        .catch(() => { pokiCall('gameLoadingFinished'); });
-    }
-  });
+    setTimeout(async () => {
+      try {
+        if (typeof global.PokiSDK !== 'undefined' && global.PokiSDK && typeof global.PokiSDK.init === 'function') {
+          await Promise.resolve(global.PokiSDK.init());
+          pokiCall('gameLoadingFinished');
+        }
+      } catch (e) {
+        try { pokiCall('gameLoadingFinished'); } catch (_) { }
+      }
+    }, 0);
+  }
+
+  if (document.readyState === 'complete') {
+    bootApp();
+  } else {
+    window.addEventListener('load', bootApp);
+  }
 })(window);
